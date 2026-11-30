@@ -4,6 +4,8 @@
 
 #include "flutter/shell/platform/common/json_method_codec.h"
 
+#include <string>
+
 #include "flutter/shell/platform/common/client_wrapper/include/flutter/method_result_functions.h"
 #include "gtest/gtest.h"
 
@@ -156,6 +158,64 @@ TEST(JsonMethodCodec, HandlesErrorEnvelopesWithDetails) {
   codec.DecodeAndProcessResponseEnvelope(encoded->data(), encoded->size(),
                                          &result_handler);
   EXPECT_TRUE(decoded_successfully);
+}
+
+TEST(JsonMethodCodec, DecodeMethodCallRequiresObject) {
+  struct Case {
+    std::string description;
+    std::string json;
+    bool expected;
+  };
+  const Case cases[] = {
+      {"object with method", R"({"method":"m","args":null})", true},
+      {"array", "[1]", false},
+      {"string", R"("method")", false},
+      {"number", "1", false},
+      {"null", "null", false},
+  };
+  const JsonMethodCodec& codec = JsonMethodCodec::GetInstance();
+  for (const Case& c : cases) {
+    auto decoded = codec.DecodeMethodCall(
+        reinterpret_cast<const uint8_t*>(c.json.data()), c.json.size());
+    EXPECT_EQ(decoded != nullptr, c.expected) << c.description;
+  }
+}
+
+TEST(JsonMethodCodec, DecodeErrorEnvelopeChecksTypes) {
+  struct Case {
+    std::string description;
+    std::string json;
+    bool expected;
+    std::string expected_code;
+    std::string expected_message;
+  };
+  const Case cases[] = {
+      {"string code and message", R"(["c","m",null])", true, "c", "m"},
+      {"null message", R"(["c",null,null])", true, "c", ""},
+      {"number code", R"([1,"m",null])", false, "", ""},
+      {"null code", R"([null,"m",null])", false, "", ""},
+      {"number message", R"(["c",1,null])", false, "", ""},
+  };
+  const JsonMethodCodec& codec = JsonMethodCodec::GetInstance();
+  for (const Case& c : cases) {
+    std::string code;
+    std::string message;
+    MethodResultFunctions<rapidjson::Document> result_handler(
+        nullptr,
+        [&code, &message](const std::string& error_code,
+                          const std::string& error_message,
+                          const rapidjson::Document* details) {
+          code = error_code;
+          message = error_message;
+        },
+        nullptr);
+    bool decoded = codec.DecodeAndProcessResponseEnvelope(
+        reinterpret_cast<const uint8_t*>(c.json.data()), c.json.size(),
+        &result_handler);
+    EXPECT_EQ(decoded, c.expected) << c.description;
+    EXPECT_EQ(code, c.expected_code) << c.description;
+    EXPECT_EQ(message, c.expected_message) << c.description;
+  }
 }
 
 }  // namespace flutter
