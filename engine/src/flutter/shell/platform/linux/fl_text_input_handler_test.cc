@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <string>
 #include <utility>
 
 #include "flutter/shell/platform/linux/fl_binary_messenger_private.h"
@@ -527,6 +528,117 @@ TEST_F(FlTextInputHandlerTest, Composing) {
   g_signal_emit_by_name(fl_text_input_handler_get_im_context(handler),
                         "preedit-end", nullptr);
   EXPECT_EQ(call_count, 3);
+}
+
+TEST_F(FlTextInputHandlerTest, PreeditCursorIsUtf16) {
+  struct Case {
+    std::string description;
+    const gchar* text;
+    int selection;
+    const gchar* preedit;
+    gint cursor;
+    EditingState expected;
+  };
+  // U+1F600 is one character and two UTF-16 code units.
+  const Case cases[] = {
+      {"ASCII",
+       "",
+       0,
+       "abc",
+       3,
+       {.text = "abc",
+        .selection_base = 3,
+        .selection_extent = 3,
+        .composing_base = 0,
+        .composing_extent = 3}},
+      {"emoji, cursor after",
+       "",
+       0,
+       "\U0001F600",
+       1,
+       {.text = "\U0001F600",
+        .selection_base = 2,
+        .selection_extent = 2,
+        .composing_base = 0,
+        .composing_extent = 2}},
+      {"emoji, cursor before",
+       "",
+       0,
+       "\U0001F600",
+       0,
+       {.text = "\U0001F600",
+        .selection_base = 0,
+        .selection_extent = 0,
+        .composing_base = 0,
+        .composing_extent = 2}},
+      {"emoji then ASCII, cursor between",
+       "",
+       0,
+       "\U0001F600a",
+       1,
+       {.text = "\U0001F600a",
+        .selection_base = 2,
+        .selection_extent = 2,
+        .composing_base = 0,
+        .composing_extent = 3}},
+      {"two-byte UTF-8",
+       "",
+       0,
+       "é",
+       1,
+       {.text = "é",
+        .selection_base = 1,
+        .selection_extent = 1,
+        .composing_base = 0,
+        .composing_extent = 1}},
+      {"emoji after existing text",
+       "x",
+       1,
+       "\U0001F600",
+       1,
+       {.text = "x\U0001F600",
+        .selection_base = 3,
+        .selection_extent = 3,
+        .composing_base = 1,
+        .composing_extent = 3}},
+  };
+
+  FlValue* last_state = nullptr;
+  fl_mock_binary_messenger_set_json_method_channel(
+      messenger, "flutter/textinput",
+      [](FlMockBinaryMessenger* messenger, GTask* task, const gchar* name,
+         FlValue* args, gpointer user_data) {
+        FlValue** last_state = static_cast<FlValue**>(user_data);
+        g_clear_pointer(last_state, fl_value_unref);
+        *last_state = fl_value_ref(args);
+        return FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+      },
+      &last_state);
+
+  GtkIMContext* im_context = fl_text_input_handler_get_im_context(handler);
+  for (const Case& c : cases) {
+    set_editing_state(messenger, {
+                                     .text = c.text,
+                                     .selection_base = c.selection,
+                                     .selection_extent = c.selection,
+                                 });
+    EXPECT_CALL(mock_gtk, gtk_im_context_get_preedit_string(
+                              ::testing::_, ::testing::A<gchar**>(),
+                              ::testing::_, ::testing::A<gint*>()))
+        .WillOnce(
+            ::testing::DoAll(::testing::SetArgPointee<1>(g_strdup(c.preedit)),
+                             ::testing::SetArgPointee<3>(c.cursor)));
+    g_signal_emit_by_name(im_context, "preedit-start", nullptr);
+    g_signal_emit_by_name(im_context, "preedit-changed", nullptr);
+    g_autoptr(FlValue) expected =
+        build_list({fl_value_new_int(-1), build_editing_state(c.expected)});
+    g_autofree gchar* actual =
+        last_state ? fl_value_to_string(last_state) : g_strdup("null");
+    EXPECT_TRUE(last_state != nullptr && fl_value_equal(last_state, expected))
+        << c.description << ": " << actual;
+    g_signal_emit_by_name(im_context, "preedit-end", nullptr);
+  }
+  g_clear_pointer(&last_state, fl_value_unref);
 }
 
 TEST_F(FlTextInputHandlerTest, SurroundingText) {
