@@ -1,0 +1,132 @@
+# Targeted semgrep rules for the Flutter engine C++ subset.
+#
+# Each rule encodes a bug class seen in this code (fuzzing or review), so it
+# can find the same shape elsewhere. Matches are places to check, not bugs:
+# FINDINGS.md says which ones were confirmed.
+
+rules:
+  - id: size-from-stream-allocates-before-bounds-check
+    languages: [cpp]
+    severity: WARNING
+    message: >-
+      $N comes from the message ($READ) and sizes an allocation before
+      anything compares it with the bytes left. A few input bytes can then
+      request up to 4 GiB (bad_alloc / OOM abort).
+    patterns:
+      - pattern-either:
+          - pattern: |
+              size_t $N = $READ(...);
+              ...
+              $V.resize($N);
+          - pattern: |
+              size_t $N = $READ(...);
+              ...
+              $V.reserve($N);
+          - pattern: |
+              size_t $N = $READ(...);
+              ...
+              $V.resize($N * $K);
+      - metavariable-regex:
+          metavariable: $READ
+          regex: (?i).*(size|length|count).*
+
+  - id: std-get-without-type-check
+    languages: [cpp]
+    severity: WARNING
+    message: >-
+      std::get<$T>($V) throws bad_variant_access if $V holds another type.
+      The engine and most plugins build without exceptions, so this
+      aborts. Check with std::holds_alternative / std::get_if first if $V
+      comes from a decoded message.
+    patterns:
+      - pattern: std::get<$T>($V)
+      - pattern-not-inside: |
+          if (std::holds_alternative<$T>($V)) { ... }
+      - pattern-not-inside: |
+          if (std::holds_alternative<$T>($V)) { ... } else { ... }
+      - pattern-not-inside: |
+          std::holds_alternative<$T>($V) ? $A : $B
+      - pattern-not-inside: |
+          if (!std::holds_alternative<$T>($V)) { ... }
+          ...
+      # Dispatch on the active alternative (EncodableValue writers).
+      - pattern-not-inside: |
+          switch ($X.index()) { ... }
+    paths:
+      exclude: ["*_unittests.cc", "*_test.cc", "*/testing/*"]
+
+  - id: rapidjson-findmember-without-isobject
+    languages: [cpp]
+    severity: WARNING
+    message: >-
+      $D.FindMember() asserts IsObject(). RAPIDJSON_ASSERT is assert(): in a
+      release (NDEBUG) build there is no check and a non-object value is
+      read as an object. Test $D.IsObject() first when $D is decoded input.
+    patterns:
+      # semgrep matches a->f() with a.f() too.
+      - pattern: $D.FindMember($K)
+      - pattern-not-inside: |
+          if (<... $D.IsObject() ...>) { ... }
+      - pattern-not-inside: |
+          if (<... !$D.IsObject() ...>) { ... }
+          ...
+    paths:
+      exclude: ["*_unittests.cc", "*_test.cc", "*/testing/*"]
+
+  - id: rapidjson-getstring-without-isstring
+    languages: [cpp]
+    severity: INFO
+    message: >-
+      $V.GetString() asserts IsString() (assert(), compiled out in release
+      builds). On decoded input, check $V.IsString() first.
+    patterns:
+      - pattern: $V.GetString()
+      - pattern-not-inside: |
+          if (<... $V.IsString() ...>) { ... }
+      - pattern-not-inside: |
+          if (<... !$V.IsString() ...>) { ... }
+          ...
+      - pattern-not-inside: |
+          $V.IsString() ? $A : $B
+    paths:
+      exclude: ["*_unittests.cc", "*_test.cc", "*/testing/*"]
+
+  - id: string-view-data-as-c-string
+    languages: [cpp]
+    severity: WARNING
+    message: >-
+      $S is a string_view, which need not be NUL-terminated; $F($S.data())
+      reads until a NUL. Pass the length too ($S.data(), $S.data() +
+      $S.size()), or take a const std::string&.
+    patterns:
+      - pattern-inside: |
+          $R $FN(..., std::$SV $S, ...) { ... }
+      - metavariable-regex:
+          metavariable: $SV
+          regex: ^(u16|u32|w)?string_view$
+      - pattern: $F($S.data())
+
+  - id: readlink-result-not-terminated
+    languages: [cpp, c]
+    severity: INFO
+    message: >-
+      readlink() does not NUL-terminate and returns -1 on error. Check the
+      result before using $N as an index or length.
+    patterns:
+      - pattern: $N = readlink($P, $B, $L)
+      - pattern-not-inside: |
+          $N = readlink($P, $B, $L);
+          ...
+          if (<... $N ...>) { ... }
+
+  - id: wstring-convert-under-no-exceptions
+    languages: [cpp]
+    severity: INFO
+    message: >-
+      std::wstring_convert throws std::range_error on invalid UTF-8 or a
+      lone UTF-16 surrogate (libc++ for every case; libstdc++ for some).
+      With -fno-exceptions that is abort(). Every caller must pass valid
+      text, or the conversion must not throw.
+    pattern-either:
+      - pattern: $C.to_bytes(...)
+      - pattern: $C.from_bytes(...)

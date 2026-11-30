@@ -1,0 +1,230 @@
+# Source lists for CMakeLists.txt, copied from the BUILD.gn files (Linux,
+# non-Fuchsia, enable_backtrace=true). ${F} is engine/src/flutter.
+
+set(FML_SOURCES
+  ${F}/fml/ascii_trie.cc
+  ${F}/fml/backtrace.cc
+  ${F}/fml/base32.cc
+  ${F}/fml/concurrent_message_loop.cc
+  ${F}/fml/concurrent_message_loop_factory.cc
+  ${F}/fml/cpu_affinity.cc
+  ${F}/fml/delayed_task.cc
+  ${F}/fml/endianness.cc
+  ${F}/fml/file.cc
+  ${F}/fml/hex_codec.cc
+  ${F}/fml/icu_util.cc
+  ${F}/fml/logging.cc
+  ${F}/fml/log_settings.cc
+  ${F}/fml/log_settings_state.cc
+  ${F}/fml/mapping.cc
+  ${F}/fml/memory/task_runner_checker.cc
+  ${F}/fml/memory/thread_checker.cc
+  ${F}/fml/memory/weak_ptr_internal.cc
+  ${F}/fml/message_loop.cc
+  ${F}/fml/message_loop_impl.cc
+  ${F}/fml/message_loop_task_queues.cc
+  ${F}/fml/paths.cc
+  ${F}/fml/platform/linux/message_loop_linux.cc
+  ${F}/fml/platform/linux/paths_linux.cc
+  ${F}/fml/platform/posix/command_line_posix.cc
+  ${F}/fml/platform/posix/file_posix.cc
+  ${F}/fml/platform/posix/mapping_posix.cc
+  ${F}/fml/platform/posix/native_library_posix.cc
+  ${F}/fml/platform/posix/paths_posix.cc
+  ${F}/fml/platform/posix/posix_wrappers_posix.cc
+  ${F}/fml/platform/posix/process_posix.cc
+  ${F}/fml/raster_thread_merger.cc
+  ${F}/fml/safe_math.cc
+  ${F}/fml/shared_thread_merger.cc
+  ${F}/fml/synchronization/count_down_latch.cc
+  ${F}/fml/synchronization/semaphore.cc
+  ${F}/fml/synchronization/sync_switch.cc
+  ${F}/fml/synchronization/waitable_event.cc
+  ${F}/fml/task_runner.cc
+  ${F}/fml/task_runner_util.cc
+  ${F}/fml/task_source.cc
+  ${F}/fml/thread.cc
+  ${F}/fml/time/time_point.cc
+  ${F}/fml/trace_event.cc
+  ${F}/fml/unique_fd.cc
+  ${F}/fml/platform/linux/timerfd.cc
+  ${F}/fml/command_line.cc
+  ${F}/fml/string_conversion.cc
+)
+
+set(COMMON_SOURCES
+  ${F}/shell/platform/common/text_editing_delta.cc
+  ${F}/shell/platform/common/text_input_model.cc
+  ${F}/shell/platform/common/isolate_scope.cc
+  ${F}/shell/platform/common/engine_switches.cc
+  ${F}/shell/platform/common/incoming_message_dispatcher.cc
+  ${F}/shell/platform/common/json_message_codec.cc
+  ${F}/shell/platform/common/json_method_codec.cc
+  ${F}/shell/platform/common/path_utils.cc
+)
+
+set(CLIENT_WRAPPER_SOURCES
+  ${F}/shell/platform/common/client_wrapper/core_implementations.cc
+  ${F}/shell/platform/common/client_wrapper/plugin_registrar.cc
+  ${F}/shell/platform/common/client_wrapper/standard_codec.cc
+  ${F}/shell/platform/common/client_wrapper/engine_method_result.cc
+)
+
+set(LINUX_SOURCES
+  ${F}/shell/platform/linux/fl_accessibility_channel.cc
+  ${F}/shell/platform/linux/fl_accessibility_handler.cc
+  ${F}/shell/platform/linux/fl_accessible_node.cc
+  ${F}/shell/platform/linux/fl_accessible_text_field.cc
+  ${F}/shell/platform/linux/fl_application.cc
+  ${F}/shell/platform/linux/fl_basic_message_channel.cc
+  ${F}/shell/platform/linux/fl_binary_codec.cc
+  ${F}/shell/platform/linux/fl_binary_messenger.cc
+  ${F}/shell/platform/linux/fl_compositor_opengl.cc
+  ${F}/shell/platform/linux/fl_compositor_opengl_shader.cc
+  ${F}/shell/platform/linux/fl_compositor_software.cc
+  ${F}/shell/platform/linux/fl_dart_project.cc
+  ${F}/shell/platform/linux/fl_display_monitor.cc
+  ${F}/shell/platform/linux/fl_engine.cc
+  ${F}/shell/platform/linux/fl_event_channel.cc
+  ${F}/shell/platform/linux/fl_framebuffer.cc
+  ${F}/shell/platform/linux/fl_gl_fence.cc
+  ${F}/shell/platform/linux/fl_gnome_settings.cc
+  ${F}/shell/platform/linux/fl_json_message_codec.cc
+  ${F}/shell/platform/linux/fl_json_method_codec.cc
+  ${F}/shell/platform/linux/fl_key_channel_responder.cc
+  ${F}/shell/platform/linux/fl_key_embedder_responder.cc
+  ${F}/shell/platform/linux/fl_key_event.cc
+  ${F}/shell/platform/linux/fl_key_event_channel.cc
+  ${F}/shell/platform/linux/fl_key_mapping.g.cc
+  ${F}/shell/platform/linux/fl_keyboard_channel.cc
+  ${F}/shell/platform/linux/fl_keyboard_handler.cc
+  ${F}/shell/platform/linux/fl_keyboard_layout.cc
+  ${F}/shell/platform/linux/fl_keyboard_manager.cc
+  ${F}/shell/platform/linux/fl_message_codec.cc
+  ${F}/shell/platform/linux/fl_method_call.cc
+  ${F}/shell/platform/linux/fl_method_channel.cc
+  ${F}/shell/platform/linux/fl_method_codec.cc
+  ${F}/shell/platform/linux/fl_method_response.cc
+  ${F}/shell/platform/linux/fl_mouse_cursor_channel.cc
+  ${F}/shell/platform/linux/fl_mouse_cursor_handler.cc
+  ${F}/shell/platform/linux/fl_opengl_frame.cc
+  ${F}/shell/platform/linux/fl_opengl_manager.cc
+  ${F}/shell/platform/linux/fl_pixel_buffer_texture.cc
+  ${F}/shell/platform/linux/fl_platform_channel.cc
+  ${F}/shell/platform/linux/fl_platform_handler.cc
+  ${F}/shell/platform/linux/fl_plugin_registrar.cc
+  ${F}/shell/platform/linux/fl_plugin_registry.cc
+  ${F}/shell/platform/linux/fl_pointer_manager.cc
+  ${F}/shell/platform/linux/fl_renderable.cc
+  ${F}/shell/platform/linux/fl_scrolling_manager.cc
+  ${F}/shell/platform/linux/fl_settings.cc
+  ${F}/shell/platform/linux/fl_settings_channel.cc
+  ${F}/shell/platform/linux/fl_settings_handler.cc
+  ${F}/shell/platform/linux/fl_settings_portal.cc
+  ${F}/shell/platform/linux/fl_socket_accessible.cc
+  ${F}/shell/platform/linux/fl_standard_message_codec.cc
+  ${F}/shell/platform/linux/fl_standard_method_codec.cc
+  ${F}/shell/platform/linux/fl_string_codec.cc
+  ${F}/shell/platform/linux/fl_subsurface.cc
+  ${F}/shell/platform/linux/fl_subsurface_egl.cc
+  ${F}/shell/platform/linux/fl_task_runner.cc
+  ${F}/shell/platform/linux/fl_text_input_channel.cc
+  ${F}/shell/platform/linux/fl_text_input_handler.cc
+  ${F}/shell/platform/linux/fl_texture.cc
+  ${F}/shell/platform/linux/fl_texture_gl.cc
+  ${F}/shell/platform/linux/fl_texture_registrar.cc
+  ${F}/shell/platform/linux/fl_touch_manager.cc
+  ${F}/shell/platform/linux/fl_value.cc
+  ${F}/shell/platform/linux/fl_view.cc
+  ${F}/shell/platform/linux/fl_view_accessible.cc
+  ${F}/shell/platform/linux/fl_view_monitor.cc
+  ${F}/shell/platform/linux/fl_view_renderer.cc
+  ${F}/shell/platform/linux/fl_view_renderer_opengl.cc
+  ${F}/shell/platform/linux/fl_view_renderer_software.cc
+  ${F}/shell/platform/linux/fl_view_renderer_subsurface.cc
+  ${F}/shell/platform/linux/fl_wayland_display.cc
+  ${F}/shell/platform/linux/fl_window_monitor.cc
+  ${F}/shell/platform/linux/fl_window_state_monitor.cc
+)
+
+# Unit tests that build without Skia, libdart or a display. Those that
+# include flutter/testing/testing.h get the minimal shim in
+# shims/test_include/ (it only pulls in gtest).
+set(FML_TEST_SOURCES
+  ${F}/fml/ascii_trie_unittests.cc
+  ${F}/fml/base32_unittest.cc
+  ${F}/fml/closure_unittests.cc
+  ${F}/fml/command_line_unittest.cc
+  ${F}/fml/container_unittests.cc
+  ${F}/fml/cpu_affinity_unittests.cc
+  ${F}/fml/endianness_unittests.cc
+  ${F}/fml/file_unittest.cc
+  ${F}/fml/hash_combine_unittests.cc
+  ${F}/fml/hex_codec_unittest.cc
+  ${F}/fml/logging_unittests.cc
+  ${F}/fml/mapping_unittests.cc
+  ${F}/fml/math_unittests.cc
+  ${F}/fml/memory/ref_counted_unittest.cc
+  ${F}/fml/memory/task_runner_checker_unittest.cc
+  ${F}/fml/memory/weak_ptr_unittest.cc
+  ${F}/fml/message_loop_task_queues_merge_unmerge_unittests.cc
+  ${F}/fml/message_loop_task_queues_unittests.cc
+  ${F}/fml/message_loop_unittests.cc
+  ${F}/fml/paths_unittests.cc
+  ${F}/fml/raster_thread_merger_unittests.cc
+  ${F}/fml/safe_math_unittests.cc
+  ${F}/fml/string_conversion_unittests.cc
+  ${F}/fml/synchronization/count_down_latch_unittests.cc
+  ${F}/fml/synchronization/semaphore_unittest.cc
+  ${F}/fml/synchronization/sync_switch_unittest.cc
+  ${F}/fml/synchronization/waitable_event_unittest.cc
+  ${F}/fml/task_runner_util_unittests.cc
+  ${F}/fml/task_source_unittests.cc
+  ${F}/fml/thread_unittests.cc
+  ${F}/fml/time/chrono_timestamp_provider.cc
+  ${F}/fml/time/time_delta_unittest.cc
+  ${F}/fml/time/time_unittest.cc
+)
+
+set(COMMON_TEST_SOURCES
+  ${F}/shell/platform/common/engine_switches_unittests.cc
+  ${F}/shell/platform/common/incoming_message_dispatcher_unittests.cc
+  ${F}/shell/platform/common/json_message_codec_unittests.cc
+  ${F}/shell/platform/common/json_method_codec_unittests.cc
+  ${F}/shell/platform/common/text_editing_delta_unittests.cc
+  ${F}/shell/platform/common/text_input_model_unittests.cc
+  ${F}/shell/platform/common/text_range_unittests.cc
+  ${F}/shell/platform/common/path_utils_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/testing/stub_flutter_api.cc
+)
+
+# event_channel_unittests.cc is left out: event_channel.h streams a
+# std::unique_ptr<EncodableValue> to std::cerr, which libstdc++ only allows
+# from C++20, and the wrapper only compiles here as C++17.
+set(CLIENT_WRAPPER_TEST_SOURCES
+  ${F}/shell/platform/common/client_wrapper/encodable_value_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/standard_message_codec_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/standard_method_codec_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/method_call_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/method_result_functions_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/basic_message_channel_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/method_channel_unittests.cc
+  ${F}/shell/platform/common/client_wrapper/testing/test_codec_extensions.cc
+  ${F}/shell/platform/common/client_wrapper/testing/stub_flutter_api.cc
+)
+
+set(LINUX_TEST_SOURCES
+  ${F}/shell/platform/linux/fl_value_test.cc
+  ${F}/shell/platform/linux/fl_binary_codec_test.cc
+  ${F}/shell/platform/linux/fl_string_codec_test.cc
+  ${F}/shell/platform/linux/fl_json_message_codec_test.cc
+  ${F}/shell/platform/linux/fl_json_method_codec_test.cc
+  ${F}/shell/platform/linux/fl_standard_message_codec_test.cc
+  ${F}/shell/platform/linux/fl_standard_method_codec_test.cc
+  ${F}/shell/platform/linux/fl_message_codec_test.cc
+  ${F}/shell/platform/linux/fl_method_codec_test.cc
+  ${F}/shell/platform/linux/fl_method_response_test.cc
+  ${F}/shell/platform/linux/testing/fl_test.cc
+  ${F}/shell/platform/linux/testing/mock_engine.cc
+  ${F}/shell/platform/linux/testing/mock_renderable.cc
+)

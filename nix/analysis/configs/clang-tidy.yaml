@@ -1,0 +1,42 @@
+# clang-tidy for the Flutter engine C++ subset: bug-finding families only.
+#
+# Style families (readability, modernize, google, most cppcoreguidelines)
+# are left out rather than filtered afterwards. clang-analyzer-* is left to
+# analysis-clang-analyzer, which runs the same checkers with more options.
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  concurrency-*,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  misc-redundant-expression,
+  misc-misleading-identifier,
+  misc-misleading-bidirectional,
+  misc-definitions-in-headers,
+  misc-throw-by-value-catch-by-reference,
+  misc-uniqueptr-reset-release,
+  performance-move-const-arg,
+  performance-no-automatic-move,
+  portability-*,
+  readability-misleading-indentation,
+  readability-suspicious-call-argument,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-reserved-identifier,
+  -bugprone-macro-parentheses,
+  -bugprone-switch-missing-default-case,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -cert-dcl37-c,
+  -cert-dcl51-cpp,
+  -cert-err33-c,
+  -cert-err58-cpp,
+  -portability-avoid-pragma-once
+
+# Engine sources and headers only (store paths end in -source/engine/...);
+# dependency headers come in via -isystem and are skipped.
+HeaderFilterRegex: '-source/engine/src/flutter/'
+
+WarningsAsErrors: ''

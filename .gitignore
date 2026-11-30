@@ -171,3 +171,10 @@ app.*.symbols
 .agents/rules/personal-*
 .agents/skills/personal-*
 /.agent-shell/
+
+# Nix (flake.nix, nix/): build results, fuzzing corpora/crashes; the flake
+# lock is tracked.
+result
+result-*
+fuzz-work/
+!/flake.lock
