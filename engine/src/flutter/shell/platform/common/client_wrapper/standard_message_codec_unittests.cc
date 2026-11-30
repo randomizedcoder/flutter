@@ -5,6 +5,7 @@
 #include "flutter/shell/platform/common/client_wrapper/include/flutter/standard_message_codec.h"
 
 #include <map>
+#include <string>
 #include <vector>
 
 #include "flutter/shell/platform/common/client_wrapper/testing/test_codec_extensions.h"
@@ -225,6 +226,45 @@ TEST(StandardMessageCodec, CanEncodeAndDecodeFloat64Array) {
   EncodableValue value(
       std::vector<double>{3.14159265358979311599796346854, 1000.0});
   CheckEncodeDecode(value, bytes);
+}
+
+TEST(StandardMessageCodec, CanEncodeAndDecodeEmptyTypedLists) {
+  struct Case {
+    std::string description;
+    EncodableValue list;
+    std::vector<uint8_t> expected;
+  };
+  // [true, <empty list>, "abc"]. The list data starts at offset 5.
+  const Case cases[] = {
+      {"Uint8List",
+       EncodableValue(std::vector<uint8_t>{}),
+       {0x0c, 0x03, 0x01, 0x08, 0x00, 0x07, 0x03, 'a', 'b', 'c'}},
+      {"Int32List",
+       EncodableValue(std::vector<int32_t>{}),
+       {0x0c, 0x03, 0x01, 0x09, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 'a', 'b',
+        'c'}},
+      {"Int64List",
+       EncodableValue(std::vector<int64_t>{}),
+       {0x0c, 0x03, 0x01, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 'a', 'b',
+        'c'}},
+      {"Float64List",
+       EncodableValue(std::vector<double>{}),
+       {0x0c, 0x03, 0x01, 0x0b, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 'a', 'b',
+        'c'}},
+      {"Float32List",
+       EncodableValue(std::vector<float>{}),
+       {0x0c, 0x03, 0x01, 0x0e, 0x00, 0x00, 0x00, 0x00, 0x07, 0x03, 'a', 'b',
+        'c'}},
+  };
+  for (const Case& c : cases) {
+    SCOPED_TRACE(c.description);
+    EncodableValue value(EncodableList{
+        EncodableValue(true),
+        c.list,
+        EncodableValue("abc"),
+    });
+    CheckEncodeDecode(value, c.expected);
+  }
 }
 
 TEST(StandardMessageCodec, CanEncodeAndDecodeSimpleCustomType) {
