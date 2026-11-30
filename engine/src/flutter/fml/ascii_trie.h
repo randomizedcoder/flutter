@@ -29,6 +29,7 @@ class AsciiTrie {
 
   struct TrieNode {
     TrieNodePtr children[kMaxAsciiValue];
+    bool is_end = false;
   };
 
  private:

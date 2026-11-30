@@ -12,21 +12,27 @@ typedef AsciiTrie::TrieNodePtr TrieNodePtr;
 
 namespace {
 void Add(TrieNodePtr* trie, const char* entry) {
-  int ch = entry[0];
-  FML_DCHECK(ch < AsciiTrie::kMaxAsciiValue);
-  if (ch != 0) {
-    if (!*trie) {
-      *trie = std::make_unique<TrieNode>();
-    }
-    // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound)
-    Add(&(*trie)->children[ch], entry + 1);
+  if (!*trie) {
+    *trie = std::make_unique<TrieNode>();
   }
+  unsigned char ch = entry[0];
+  if (ch == 0) {
+    (*trie)->is_end = true;
+    return;
+  }
+  FML_DCHECK(ch < AsciiTrie::kMaxAsciiValue);
+  if (ch >= AsciiTrie::kMaxAsciiValue) {
+    return;
+  }
+  Add(&(*trie)->children[ch], entry + 1);
 }
 
 TrieNodePtr MakeTrie(const std::vector<std::string>& entries) {
   TrieNodePtr result;
   for (const std::string& entry : entries) {
-    Add(&result, entry.c_str());
+    if (!entry.empty()) {
+      Add(&result, entry.c_str());
+    }
   }
   return result;
 }
@@ -38,14 +44,17 @@ void AsciiTrie::Fill(const std::vector<std::string>& entries) {
 
 bool AsciiTrie::Query(TrieNode* trie, const char* query) {
   FML_DCHECK(trie);
-  const char* char_position = query;
-  TrieNode* trie_position = trie;
-  TrieNode* child = nullptr;
-  int ch;
-  while ((ch = *char_position) && (child = trie_position->children[ch].get())) {
-    char_position++;
-    trie_position = child;
+  TrieNode* node = trie;
+  for (const char* p = query; !node->is_end; p++) {
+    unsigned char ch = *p;
+    if (ch == 0 || ch >= kMaxAsciiValue) {
+      return false;
+    }
+    node = node->children[ch].get();
+    if (!node) {
+      return false;
+    }
   }
-  return !child && trie_position != trie;
+  return true;
 }
 }  // namespace fml
