@@ -11,11 +11,11 @@ Worktrees are `/home/das/Downloads/flutter-<branch>`.
 
 | # | Fix | Branch | Head (fix / test) | Fork draft | Upstream issue | Upstream PR | State | Next action |
 |---|---|---|---|---|---|---|---|---|
-| 2 | JsonMethodCodec type checks | `json-method-codec-types` | 1c07cd3b26 / a1f41b5066 | [#6](https://github.com/randomizedcoder/flutter/pull/6) | [#197617](https://github.com/flutter/flutter/issues/197617) | [#197618](https://github.com/flutter/flutter/pull/197618) | PR open | Wait for the CICD label and a reviewer. Tick "tests passing" when CI passes |
-| 4 | AsciiTrie whole-entry match | `ascii-trie-match` | dc400bda25 / 2aa591f46e | [#7](https://github.com/randomizedcoder/flutter/pull/7) | — | — | draft on fork | On hold until #197618 gets a reaction; then file the issue |
-| 3 | StandardMethodCodec error envelope types | `standard-codec-error-types` | b809537640 / b2f6db629f | [#8](https://github.com/randomizedcoder/flutter/pull/8) | — | — | draft on fork | On hold until #197618 gets a reaction; then file the issue |
-| 7 | Empty typed list alignment | `standard-codec-empty-list-alignment` | ba07c8c2b3 / 6bb565f9aa | [#9](https://github.com/randomizedcoder/flutter/pull/9) | — | — | draft on fork | On hold until #197618 gets a reaction; then file the issue |
-| 1 | Linux preedit cursor UTF-16 | `linux-preedit-cursor` | f5110ec9d0 / fa5ed89ec8 | [#10](https://github.com/randomizedcoder/flutter/pull/10) | — | — | draft on fork | On hold until #197618 gets a reaction; then file the issue (related: #154072, #188713) |
+| 2 | JsonMethodCodec type checks | `json-method-codec-types` | 1c07cd3b26 / a1f41b5066 | [#6](https://github.com/randomizedcoder/flutter/pull/6) | [#197617](https://github.com/flutter/flutter/issues/197617) | [#197618](https://github.com/flutter/flutter/pull/197618) | merged (fc9d72c70c) | Done |
+| 4 | AsciiTrie whole-entry match | `ascii-trie-match` | dc400bda25 / 2aa591f46e | [#7](https://github.com/randomizedcoder/flutter/pull/7) | — | — | draft on fork | After #8 |
+| 3 | StandardMethodCodec error envelope types | `standard-codec-error-types` | b809537640 / b2f6db629f | [#8](https://github.com/randomizedcoder/flutter/pull/8) | [#197812](https://github.com/flutter/flutter/issues/197812) | [#197813](https://github.com/flutter/flutter/pull/197813) | PR open | Wait for the CICD label and a reviewer. Tick "tests passing" when CI passes |
+| 7 | Empty typed list alignment | `standard-codec-empty-list-alignment` | ba07c8c2b3 / 6bb565f9aa | [#9](https://github.com/randomizedcoder/flutter/pull/9) | — | — | draft on fork | After #8 |
+| 1 | Linux preedit cursor UTF-16 | `linux-preedit-cursor` | f5110ec9d0 / fa5ed89ec8 | [#10](https://github.com/randomizedcoder/flutter/pull/10) | — | — | draft on fork | After #8 (related: #154072, #188713) |
 
 States, in order: `draft on fork` → `issue filed` → `PR open` → `in review`
 → `changes requested` → `approved` → `merged` (or `closed`).
@@ -63,6 +63,13 @@ States, in order: `draft on fork` → `issue filed` → `PR open` → `in review
 
 Newest first.
 
+- 2026-12-02: Opened PR #197813 for finding 3. cla/google passes; commits have no trailers; waiting for the CICD label.
+- 2026-12-02: Filed issue #197812 for finding 3 (PR #8).
+- 2026-12-02: #197618 merged by auto-submit (fc9d72c70c), approved by
+  zxdan-git and gaaclarke, no review comments. Issue #197617 closed; it had
+  been triaged P3, team-windows, found in release 3.50. Next: #8 (same class,
+  same reviewers). Upstream has not changed its files since `dd0b234154`, and
+  there are no duplicate issues or PRs.
 - 2026-11-30: Plan: open no more upstream PRs until #197618 gets a reaction.
   Do not rebase #197618 for "out of date"; only for a conflict, a CI failure
   from an old base, or a reviewer request. Upstream has not changed the two
