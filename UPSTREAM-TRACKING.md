@@ -13,7 +13,7 @@ Worktrees are `/home/das/Downloads/flutter-<branch>`.
 |---|---|---|---|---|---|---|---|---|
 | 2 | JsonMethodCodec type checks | `json-method-codec-types` | 1c07cd3b26 / a1f41b5066 | [#6](https://github.com/randomizedcoder/flutter/pull/6) | [#197617](https://github.com/flutter/flutter/issues/197617) | [#197618](https://github.com/flutter/flutter/pull/197618) | merged (fc9d72c70c) | Done |
 | 4 | AsciiTrie whole-entry match | `ascii-trie-match` | dc400bda25 / 2aa591f46e | [#7](https://github.com/randomizedcoder/flutter/pull/7) | — | — | draft on fork | After #8 |
-| 3 | StandardMethodCodec error envelope types | `standard-codec-error-types` | b809537640 / b2f6db629f | [#8](https://github.com/randomizedcoder/flutter/pull/8) | [#197812](https://github.com/flutter/flutter/issues/197812) | [#197813](https://github.com/flutter/flutter/pull/197813) | PR open | Wait for the CICD label and a reviewer. Tick "tests passing" when CI passes |
+| 3 | StandardMethodCodec error envelope types | `standard-codec-error-types` | 9763bf5a11 (review) / b809537640 / b2f6db629f | [#8](https://github.com/randomizedcoder/flutter/pull/8) | [#197812](https://github.com/flutter/flutter/issues/197812) | [#197813](https://github.com/flutter/flutter/pull/197813) | PR open | Wait for the CICD label and a reviewer. Tick "tests passing" when CI passes |
 | 7 | Empty typed list alignment | `standard-codec-empty-list-alignment` | ba07c8c2b3 / 6bb565f9aa | [#9](https://github.com/randomizedcoder/flutter/pull/9) | — | — | draft on fork | After #8 |
 | 1 | Linux preedit cursor UTF-16 | `linux-preedit-cursor` | f5110ec9d0 / fa5ed89ec8 | [#10](https://github.com/randomizedcoder/flutter/pull/10) | — | — | draft on fork | After #8 (related: #154072, #188713) |
 
@@ -63,6 +63,7 @@ States, in order: `draft on fork` → `issue filed` → `PR open` → `in review
 
 Newest first.
 
+- 2026-12-02: #197813: applied Gemini review (std::endl → \n in the new logs; no string copy in the message ternary) as 9763bf5a11, pushed. Pre-existing std::endl in the file left alone.
 - 2026-12-02: Opened PR #197813 for finding 3. cla/google passes; commits have no trailers; waiting for the CICD label.
 - 2026-12-02: Filed issue #197812 for finding 3 (PR #8).
 - 2026-12-02: #197618 merged by auto-submit (fc9d72c70c), approved by
