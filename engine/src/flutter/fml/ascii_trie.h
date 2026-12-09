@@ -20,15 +20,19 @@ class AsciiTrie {
   static const int kMaxAsciiValue = 128;
 
   /// Clear and insert all the entries into the trie.
+  ///
+  /// Entries are ASCII. An entry with a byte >= 128 never matches.
   void Fill(const std::vector<std::string>& entries);
 
   /// Returns true if \p argument is prefixed by the contents of the trie.
+  /// A byte >= 128 in \p argument does not match any entry.
   inline bool Query(const char* argument) {
     return !node_ || Query(node_.get(), argument);
   }
 
   struct TrieNode {
     TrieNodePtr children[kMaxAsciiValue];
+    bool is_end = false;
   };
 
  private:
