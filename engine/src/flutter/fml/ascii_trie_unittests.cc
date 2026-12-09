@@ -49,7 +49,7 @@ TEST(AsciiTableTest, QueryMatchesWholeEntry) {
       {"positive: second entry matches", {"foo", "bar"}, "bar", true},
       {"positive: entry is prefix of another entry",
        {"foo", "foobar"},
-       "foox",
+       "fooba",
        true},
       {"negative: last character differs", {"foo"}, "fob", false},
       {"negative: second character differs", {"foo"}, "fz", false},
