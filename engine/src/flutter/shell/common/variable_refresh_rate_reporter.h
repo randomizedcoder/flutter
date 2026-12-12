@@ -18,6 +18,8 @@ class VariableRefreshRateReporter {
  public:
   VariableRefreshRateReporter() = default;
 
+  virtual ~VariableRefreshRateReporter() = default;
+
   virtual double GetRefreshRate() const = 0;
 
   FML_DISALLOW_COPY_AND_ASSIGN(VariableRefreshRateReporter);
