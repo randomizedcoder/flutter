@@ -23,6 +23,8 @@ class AccessibilityPlugin {
  public:
   explicit AccessibilityPlugin(FlutterWindowsEngine* engine);
 
+  virtual ~AccessibilityPlugin() = default;
+
   // Begin handling accessibility messages on the `binary_messenger`.
   static void SetUp(BinaryMessenger* binary_messenger,
                     AccessibilityPlugin* plugin);
